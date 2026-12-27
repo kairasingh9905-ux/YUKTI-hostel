@@ -2,8 +2,25 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { STAFF_ROLES } from "@yukti/db";
 
+function getPublicOrigin(request: NextRequest): string {
+  const host =
+    request.headers.get("x-forwarded-host") ??
+    process.env.APP_HOST ??
+    request.headers.get("host");
+  if (!host) {
+    return request.nextUrl.origin;
+  }
+  const proto =
+    request.headers.get("x-forwarded-proto") ??
+    (host.startsWith("localhost") || host.startsWith("127.0.0.1")
+      ? "http"
+      : "https");
+  return `${proto}://${host}`;
+}
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const origin = getPublicOrigin(request);
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -34,7 +51,7 @@ export async function proxy(request: NextRequest) {
   const userId = data?.claims?.sub;
 
   if (!userId) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(new URL("/login", origin));
   }
 
   const { data: profile } = await supabase
@@ -44,11 +61,11 @@ export async function proxy(request: NextRequest) {
     .maybeSingle<{ role: string; status: string }>();
 
   if (!profile || profile.status !== "approved") {
-    return NextResponse.redirect(new URL("/status", request.url));
+    return NextResponse.redirect(new URL("/status", origin));
   }
 
   if (!(STAFF_ROLES as readonly string[]).includes(profile.role)) {
-    return NextResponse.redirect(new URL("/student", request.url));
+    return NextResponse.redirect(new URL("/student", origin));
   }
 
   return response;

@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { redirectPathForProfile, type ProfileAccess } from "@yukti/db";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     const supabase = await createSupabaseServerClient();

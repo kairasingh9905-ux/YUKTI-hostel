@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { redirectPathForProfile, type AccountStatus, type UserRole } from "@yukti/db";
 import { Badge, Card } from "@yukti/ui";
 import { requireSignedInUser } from "@/lib/auth";
 
@@ -23,7 +24,13 @@ export default async function StudentStatusPage() {
     redirect("/login");
   }
   if (profile.status === "approved") {
-    redirect(profile.role === "warden" ? "/warden" : "/student");
+    redirect(
+      redirectPathForProfile({
+        id: userId,
+        role: profile.role as UserRole,
+        status: profile.status as AccountStatus
+      })
+    );
   }
 
   const isRejected = profile.status === "rejected";

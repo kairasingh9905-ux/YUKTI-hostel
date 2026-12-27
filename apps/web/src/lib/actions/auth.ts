@@ -22,6 +22,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export interface AuthActionState {
   error?: string;
   success?: string;
+  redirectTo?: string;
   fieldErrors?: Record<string, string>;
 }
 
@@ -207,7 +208,7 @@ export async function loginAction(
     .eq("id", authData.user.id)
     .maybeSingle<ProfileAccess>();
 
-  redirect(redirectPathForProfile(profile));
+  return { redirectTo: redirectPathForProfile(profile) };
 }
 
 export async function forgotPasswordAction(

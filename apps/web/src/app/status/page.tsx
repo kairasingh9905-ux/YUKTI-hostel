@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { redirectPathForProfile, type AccountStatus, type UserRole } from "@yukti/db";
 import { Badge, Card } from "@yukti/ui";
 import { logoutAction } from "@/lib/actions/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -45,7 +46,13 @@ export default async function StatusPage() {
   }
 
   if (profile.status === "approved") {
-    redirect(profile.role === "warden" ? "/warden" : "/student");
+    redirect(
+      redirectPathForProfile({
+        id: userId,
+        role: profile.role as UserRole,
+        status: profile.status as AccountStatus
+      })
+    );
   }
 
   const isRejected = profile.status === "rejected";

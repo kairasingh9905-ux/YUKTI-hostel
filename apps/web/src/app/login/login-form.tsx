@@ -1,12 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { loginAction, type AuthActionState } from "@/lib/actions/auth";
 
 const INITIAL_STATE: AuthActionState = {};
 
 export function LoginForm({ resetSucceeded }: { resetSucceeded?: boolean }) {
   const [state, action, pending] = useActionState(loginAction, INITIAL_STATE);
+
+  useEffect(() => {
+    if (state.redirectTo) {
+      window.location.assign(state.redirectTo);
+    }
+  }, [state.redirectTo]);
+
+  const isRedirecting = Boolean(state.redirectTo);
 
   return (
     <form action={action} className="space-y-4" noValidate>
@@ -67,10 +75,10 @@ export function LoginForm({ resetSucceeded }: { resetSucceeded?: boolean }) {
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || isRedirecting}
         className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? "Signing in..." : "Sign in"}
+        {isRedirecting ? "Redirecting..." : pending ? "Signing in..." : "Sign in"}
       </button>
 
       <p className="text-center text-sm text-slate-600">
