@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { redirectPathForProfile, type ProfileAccess } from "@yukti/db";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -6,12 +7,18 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    const supabase = await createSupabaseServerClient();
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const userId = claimsData?.claims?.sub;
-    if (userId) {
-      const { data: profile } = await supabase.from("profiles").select("id, role, status").eq("id", userId).maybeSingle<ProfileAccess>();
-      if (profile) redirect(redirectPathForProfile(profile));
+    const cookieStore = await cookies();
+    const hasAuthCookie = cookieStore
+      .getAll()
+      .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+    if (hasAuthCookie) {
+      const supabase = await createSupabaseServerClient();
+      const { data: claimsData } = await supabase.auth.getClaims();
+      const userId = claimsData?.claims?.sub;
+      if (userId) {
+        const { data: profile } = await supabase.from("profiles").select("id, role, status").eq("id", userId).maybeSingle<ProfileAccess>();
+        if (profile) redirect(redirectPathForProfile(profile));
+      }
     }
   }
   return <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-14">

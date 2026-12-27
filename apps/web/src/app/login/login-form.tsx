@@ -46,6 +46,8 @@ export function LoginForm({ resetSucceeded }: { resetSucceeded?: boolean }) {
           type="text"
           required
           autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
           placeholder="aarav@yukti.test or YK2026001"
           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
         />

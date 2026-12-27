@@ -3,7 +3,10 @@ import { securityHeaders } from "../../packages/config/security-headers.mjs";
 
 const allowedOrigins = ["localhost:3000"];
 if (process.env.APP_HOST) {
-  allowedOrigins.push(process.env.APP_HOST);
+  const normalizedHost = process.env.APP_HOST.trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/+$/, "");
+  if (normalizedHost) allowedOrigins.push(normalizedHost);
 }
 
 const nextConfig: NextConfig = {

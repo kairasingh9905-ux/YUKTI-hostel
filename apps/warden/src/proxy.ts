@@ -2,6 +2,12 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { STAFF_ROLES } from "@yukti/db";
 
+function hasAuthCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+}
+
 function getPublicOrigin(request: NextRequest): string {
   const host =
     request.headers.get("x-forwarded-host") ??
@@ -26,6 +32,10 @@ export async function proxy(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
     return response;
+  }
+
+  if (!hasAuthCookie(request)) {
+    return NextResponse.redirect(new URL("/login", origin));
   }
 
   const supabase = createServerClient(url, key, {

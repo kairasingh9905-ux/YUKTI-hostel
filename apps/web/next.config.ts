@@ -1,9 +1,41 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "../../packages/config/security-headers.mjs";
 
-const studentUrl = process.env.STUDENT_URL ?? "http://localhost:3001";
-const wardenUrl = process.env.WARDEN_URL ?? "http://localhost:3002";
-const paymentsUrl = process.env.PAYMENTS_URL ?? "http://localhost:3003";
+function normalizeZoneUrl(
+  name: "STUDENT_URL" | "WARDEN_URL" | "PAYMENTS_URL",
+  fallback: string
+): string {
+  const raw = process.env[name]?.trim();
+  if (!raw) {
+    if (process.env.VERCEL === "1") {
+      throw new Error(
+        `Missing required Vercel environment variable ${name}. ` +
+          `Set it to your deployed zone URL (e.g. https://yukti-student.vercel.app) ` +
+          `to avoid 404 DNS_HOSTNAME_RESOLVED_PRIVATE.`
+      );
+    }
+    return fallback;
+  }
+
+  const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  const cleaned = withProtocol.replace(/\/+$/, "");
+
+  if (
+    process.env.VERCEL === "1" &&
+    /\/\/(localhost|127\.0\.0\.1|\:\:1)(:\d+)?(\/|$)/i.test(cleaned)
+  ) {
+    throw new Error(
+      `${name} (${cleaned}) points to localhost, which fails on Vercel with ` +
+        `404 DNS_HOSTNAME_RESOLVED_PRIVATE. Use the deployed *.vercel.app URL instead.`
+    );
+  }
+
+  return cleaned;
+}
+
+const studentUrl = normalizeZoneUrl("STUDENT_URL", "http://localhost:3001");
+const wardenUrl = normalizeZoneUrl("WARDEN_URL", "http://localhost:3002");
+const paymentsUrl = normalizeZoneUrl("PAYMENTS_URL", "http://localhost:3003");
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@yukti/db", "@yukti/ui"],

@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -146,30 +147,34 @@ export async function loginAction(
 
   const ip = await getClientIp();
   const rawIdentifier = parsed.data.identifier.trim();
-  const normalizedIdentifier = rawIdentifier.includes("@")
+  const isEmail = rawIdentifier.includes("@");
+  const normalizedIdentifier = isEmail
     ? rawIdentifier.toLowerCase()
     : rawIdentifier.toUpperCase();
   const rateKey = `${ip}:${normalizedIdentifier}`;
 
-  const limit = await checkRateLimit("login", rateKey, 5, 15 * 60 * 1000);
+  type RollProfileRow = ProfileAccess & { email: string };
+  const admin = createSupabaseAdminClient();
+
+  const [limit, rollProfile] = await Promise.all([
+    checkRateLimit("login", rateKey, 5, 15 * 60 * 1000),
+    isEmail
+      ? Promise.resolve<RollProfileRow | null>(null)
+      : admin
+          .from("profiles")
+          .select("id, email, role, status")
+          .eq("roll_number", normalizedIdentifier)
+          .maybeSingle<RollProfileRow>()
+          .then((res) => res.data ?? null)
+  ]);
+
   if (!limit.allowed) {
     return {
       error: `Too many login attempts. Please wait ${limit.retryAfterMinutes ?? 15} minute(s) and try again.`
     };
   }
 
-  let emailToUse: string | null = null;
-  if (rawIdentifier.includes("@")) {
-    emailToUse = normalizedIdentifier;
-  } else {
-    const admin = createSupabaseAdminClient();
-    const { data: profileRow } = await admin
-      .from("profiles")
-      .select("email")
-      .eq("roll_number", normalizedIdentifier)
-      .maybeSingle<{ email: string }>();
-    emailToUse = profileRow?.email ?? null;
-  }
+  const emailToUse = isEmail ? normalizedIdentifier : (rollProfile?.email ?? null);
 
   if (!emailToUse) {
     await recordRateLimitAttempt(
@@ -200,13 +205,22 @@ export async function loginAction(
     return { error: GENERIC_LOGIN_ERROR };
   }
 
-  await clearRateLimit("login", rateKey);
+  // Non-blocking cleanup so login returns immediately without waiting on DELETE.
+  after(() => clearRateLimit("login", rateKey));
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, role, status")
-    .eq("id", authData.user.id)
-    .maybeSingle<ProfileAccess>();
+  let profile: ProfileAccess | null =
+    rollProfile && rollProfile.id === authData.user.id
+      ? { id: rollProfile.id, role: rollProfile.role, status: rollProfile.status }
+      : null;
+
+  if (!profile) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("id, role, status")
+      .eq("id", authData.user.id)
+      .maybeSingle<ProfileAccess>();
+    profile = data ?? null;
+  }
 
   return { redirectTo: redirectPathForProfile(profile) };
 }
