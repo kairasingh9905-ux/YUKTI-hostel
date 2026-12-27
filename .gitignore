@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js / Turbo
+.next/
+out/
+.turbo/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Env files (never commit secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Supabase local temp
+supabase/.temp/
+supabase/.branches/

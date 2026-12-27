@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@source "../../../../packages/ui/src";
+:root{--ink:#142b3b;--teal:#087e80;--line:#e5edf0;--paper:#f4f8f8}
+body{background:radial-gradient(ellipse at 12% 8%,#dff1ec 0,transparent 34%),radial-gradient(ellipse at 95% 90%,#e8f1d7 0,transparent 30%),var(--paper);color:var(--ink)}
+::selection{background:#c8ed79;color:#142b3b}
+.surface-card{background:#ffffffed;border:1px solid #e2ebed;border-radius:20px;padding:25px;box-shadow:0 18px 55px #173a4a0c}
+input,select,textarea{border-radius:10px!important;border-color:#d9e4e7!important;background:#fbfdfd!important;padding:11px 13px!important}
+input:focus,select:focus,textarea:focus{border-color:#087e80!important;outline:none!important;box-shadow:0 0 0 3px #087e8018!important}

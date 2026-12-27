@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="Yukti AI" organisation="MMMUT" updated="2026-12-26">
+  <!-- status: todo | in-progress | review | done | deferred -->
+  <phase id="P0" name="Planning" status="done">
+    <task id="P0.1" status="done">Approve implementation plan</task>
+    <task id="P0.2" status="done">Confirm open questions</task>
+  </phase>
+  <phase id="P1" name="Monorepo and database" status="review">
+    <task id="P1.1" status="done">Workspaces, four apps, multi-zone rewrites</task>
+    <task id="P1.2" status="done">Migrations and RLS</task>
+    <task id="P1.3" status="review">Seed demo data</task>
+    <task id="P1.4" status="review">Access isolation tests</task>
+  </phase>
+  <phase id="P2" name="Registration and login" status="review">
+    <task id="P2.1" status="review">Student self-registration</task>
+    <task id="P2.2" status="review">Email or roll number login</task>
+    <task id="P2.3" status="review">Role and status guards</task>
+    <task id="P2.4" status="review">Rate limit and password reset</task>
+  </phase>
+  <phase id="P3" name="Approval and student basics" status="review">
+    <task id="P3.1" status="review">Warden account approval</task>
+    <task id="P3.2" status="review">Dashboard and profile</task>
+    <task id="P3.3" status="review">Hostel queries and complaints</task>
+    <task id="P3.4" status="review">Room preferences and roommate</task>
+    <task id="P3.5" status="review">Notifications</task>
+  </phase>
+  <phase id="P4" name="Documents, leave, payments" status="review">
+    <task id="P4.1" status="review">Document uploads</task>
+    <task id="P4.2" status="review">Leave submission</task>
+    <task id="P4.3" status="review">Dues, transactions, receipts</task>
+    <task id="P4.4" status="review">Payments placeholder app</task>
+  </phase>
+  <phase id="P5" name="Mess" status="review">
+    <task id="P5.1" status="review">Meal availability and headcount</task>
+    <task id="P5.2" status="review">Complaints, ratings and waste log</task>
+  </phase>
+  <phase id="P6" name="Warden" status="review">
+    <task id="P6.1" status="review">Dashboard and student details</task>
+    <task id="P6.2" status="review">Room requests and complaints</task>
+    <task id="P6.3" status="review">Read-only leave view</task>
+    <task id="P6.4" status="review">Payment monitoring and receipt sharing</task>
+    <task id="P6.5" status="review">Notifications and audit log</task>
+  </phase>
+  <phase id="P7" name="Renewal and clearance" status="review">
+    <task id="P7.1" status="review">Hostel renewal</task>
+    <task id="P7.2" status="review">Final clearance</task>
+  </phase>
+  <phase id="P8" name="Hardening and deploy" status="review">
+    <task id="P8.1" status="review">Security review</task>
+    <task id="P8.2" status="review">Performance and mobile check</task>
+    <task id="P8.3" status="todo">GitHub push and four Vercel deployments</task>
+  </phase>
+  <phase id="LATER" name="Gate pass" status="deferred" />
+  <log>
+    <entry date="2026-12-26" task="P0">Chose separate apps in a monorepo, self-registration with warden approval, submit-only leave, gate pass deferred.</entry>
+    <entry date="2026-12-26" task="P0.1">Implementation plan approved by user; proceeding with P1 using plan defaults (/status in web, all wardens manage all hostels, pnpm lint/build).</entry>
+    <entry date="2026-12-26" task="P1.1">Scaffolded pnpm/Turborepo monorepo with 4 Next.js 16.5.3 multi-zone apps (web, student, warden, payments), proxy.ts, shared packages (config, db, ui); lint and build passed for all apps.</entry>
+    <entry date="2026-12-26" task="P1.2-P1.4">Wrote 6 Supabase migrations with co-located RLS + private Storage buckets, idempotent demo seed script, and RLS isolation test suite. Awaiting live Supabase project credentials to apply migrations, seed, and run tests.</entry>
+    <entry date="2026-12-26" task="P1.2">Aligned migrations, shared DB types, seed script, and RLS isolation tests to exact requested table names (added allocations; renamed room_preferences, fees, payments, meals, meal_responses, mess_feedback, waste_logs, renewals, clearances).</entry>
+    <entry date="2026-12-26" task="P2.1-P2.4">Added migration 000007 (course, year on profiles), updated Zod schemas, Postgres-backed rate limiter, auth Server Actions (register, email/roll-number login with generic error, forgot/reset password, logout), /register, /login, /forgot-password, /reset-password, /status, /auth/callback, /auth/signout, and role/status redirect on /. Lint and build passed for all 4 apps.</entry>
+    <entry date="2026-12-26" task="P3.1-P3.5">Built warden pending account approvals (/warden/approvals with approve/reject + reason, audit_logs, direct notification), student status page (/student/status allowed only for pending/rejected via proxy.ts), Dashboard, My Profile, My Hostel (queries/complaints), My Room (preferences/roommate), and Notifications. Lint and build passed for all 4 apps.</entry>
+    <entry date="2026-12-26" task="P4.1-P4.4">Added migration 000008 (optional attachment on submit-only leave_applications), direct-to-Storage signed upload/download Server Actions, /student/documents, /student/leave, /student/payments, /student/payments/receipt/[id] (printable), and updated apps/payments to Online Payments Coming Soon. Lint and build passed for all 4 apps.</entry>
+    <entry date="2026-12-26" task="P5.1-P5.2">Added shared IST cutoff helper (breakfast 9pm prev day, lunch 9am, dinner 3pm), student /student/mess (eat/skip before cutoff, ratings, mess complaints, waste log), and warden /warden/mess (meal management, headcounts, non-responses, ratings, complaints, daily waste kg). Lint and build passed for all 4 apps.</entry>
+    <entry date="2026-12-26" task="P6.1-P6.5">Built full warden portal in apps/warden: live Dashboard, student search & detail with document verification, room requests & allocations, read-only leave list with signed attachments, complaint replies, offline payment records & receipt sharing, notifications, and append-only audit log. Lint and build passed for all 4 apps.</entry>
+    <entry date="2026-12-26" task="P7.1-P7.2">Built hostel renewal requests/approvals (/student/renewal, /warden/renewal) and final clearance checklist sign-off (/student/clearance, /warden/clearance requiring all 3 checklist flags before approval). Lint and build passed for all 4 apps.</entry>
+    <entry date="2026-12-26" task="P8.1-P8.2">Added shared security headers (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy) across all 4 apps. Completed RLS/Server Action audit and pnpm audit (1 high advisory: zod &lt;4.6.6, GHSA-mrhx-c7xc-m3w5). Documented mobile/Lighthouse checklist and 4-project Vercel deploy guide in walkthrough.md.</entry>
+    <entry date="2026-12-26" task="P1.2">Linked hosted Supabase project SMP (sjgvczlqxdgfcctjvatd) and applied all 8 migrations (000001-000008). Verified 21/21 public tables have RLS enabled and supabase db advisors security check returned 0 issues.</entry>
+    <entry date="2026-12-26" task="P1.3">Applied migration 20261226174627_table_grants.sql granting explicit least-privilege table/sequence access to service_role and authenticated (keeping anon and rate_limits locked down) to fix 42501 on seed.</entry>
+    <entry date="2026-12-26" task="U1-U4">Implemented Yukti AI upgrade locally: 6 roles (student, warden, mess_manager, guard, accountant, admin) with admin-only role guard + /warden/roles UI, private complaint-photos bucket migration + signed view, Supabase Realtime notifications listener, expanded RLS tests, and additive AGENTS.md/README.md notes. Pending dry-run approval to push U1-U3 migrations to hosted SMP.</entry>
+    <entry date="2026-12-26" task="U1-U3">Applied 20261226182017_six_roles_and_admin_guard.sql, 20261226182100_complaint_photos_bucket.sql, and 20261226182200_realtime_notifications.sql to hosted SMP (sjgvczlqxdgfcctjvatd). Verified all 3 private buckets (5 MB limits) and 0 database/RLS/storage security issues (only optional Auth leaked-password-protection dashboard toggle flagged).</entry>
+  </log>
+</project>
